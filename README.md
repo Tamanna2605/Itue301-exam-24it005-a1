@@ -269,3 +269,76 @@ The following functionality has been tested during development:
 **Frontend:** React.js  
 **Backend:** Node.js and Express.js  
 **Database:** MongoDB
+
+## 12. Performance Optimization and Event-Driven Processing (Task 4)
+
+### A. Hub Data Caching
+
+SwiftParcel uses NodeCache to improve the performance of frequently requested hub data.
+
+Configuration:
+- Standard TTL: 60 seconds
+- Cache cleanup check interval: 15 seconds
+- Cache key: `hubs:all`
+
+**Working:**
+
+1. When the client requests the hub list, the backend checks the cache.
+2. If cached data exists, it returns the data with `X-Cache: HIT`.
+3. If the cache is empty or expired, MongoDB is queried and the result is stored in the cache with `X-Cache: MISS`.
+4. When an agent updates a hub's operational status, the existing hub cache is invalidated.
+5. The next hub request fetches fresh data from MongoDB.
+
+**Performance Evidence:**
+
+| Request | Expected Header | Explanation |
+|---|---|---|
+| First hub request | `X-Cache: MISS` | Data fetched from MongoDB |
+| Second hub request | `X-Cache: HIT` | Data served from cache |
+| Request after hub update | `X-Cache: MISS` | Cache invalidated and refreshed |
+
+### B. Asynchronous Event-Driven Notifications
+
+SwiftParcel implements a custom Node.js EventEmitter to process parcel booking notifications asynchronously.
+
+**Implementation:**
+
+- A custom event named `parcel-booked` is created.
+- The event is emitted after a parcel is successfully saved.
+- `setImmediate()` schedules the event emission without making the HTTP handler wait for notification processing.
+- The notification listener processes the event asynchronously.
+- A simulated two-second delay demonstrates that notification processing does not block the parcel booking response.
+
+**Notification Flow:**
+
+```text
+Customer books parcel
+        |
+        v
+Parcel saved in MongoDB
+        |
+        v
+HTTP response sent
+        |
+        v
+parcel-booked event emitted
+        |
+        v
+Notification listener receives event
+        |
+        v
+Simulated notification processing
+        |
+        v
+Notification completed
+```
+
+The current implementation demonstrates asynchronous notification processing through server logs. It can later be extended to integrate real email or SMS services.
+
+### C. Benefits
+
+1. Reduces repeated database queries for frequently accessed hub information.
+2. Improves response efficiency when cached data is available.
+3. Prevents outdated hub information from remaining in the cache after updates.
+4. Separates notification processing from the main parcel booking workflow.
+5. Makes the application easier to extend with additional event-driven services.

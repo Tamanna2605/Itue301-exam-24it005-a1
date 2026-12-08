@@ -342,3 +342,22 @@ The current implementation demonstrates asynchronous notification processing thr
 3. Prevents outdated hub information from remaining in the cache after updates.
 4. Separates notification processing from the main parcel booking workflow.
 5. Makes the application easier to extend with additional event-driven services.
+
+
+## Task 5(b): Response-Time Evidence
+
+The GET /api/v1/hubs endpoint was tested using Postman.
+Three MISS and three HIT response times were recorded.
+
+| Round | Cache Status | Response Time |
+|---|---|---:|
+| 1 | MISS | 52 ms |
+| 1 | HIT | 16 ms |
+| 2 | MISS | 54 ms |
+| 2 | HIT | 6 ms |
+| 3 | MISS | 398 ms |
+| 3 | HIT | 6 ms |
+| **Average** | **MISS** | **168 ms** |
+| **Average** | **HIT** | **9.33 ms** |
+
+**Observation:** Cached requests were significantly faster, averaging 9.33 ms compared with 168 ms for database-backed requests. The third MISS measurement was unusually high and increased the MISS average.

@@ -361,3 +361,9 @@ Three MISS and three HIT response times were recorded.
 | **Average** | **HIT** | **9.33 ms** |
 
 **Observation:** Cached requests were significantly faster, averaging 9.33 ms compared with 168 ms for database-backed requests. The third MISS measurement was unusually high and increased the MISS average.
+
+
+### 5(d) Scaling Analysis
+
+When SwiftParcel runs three backend instances, each instance has its own node-cache, which can cause inconsistent cached data. Redis should replace node-cache to provide a shared cache across all instances. The in-process EventEmitter cannot communicate between different instances, so a message broker such as RabbitMQ should be used for shared event processing. This supports stateless backend instances because shared data and background jobs are handled by external services.
+
